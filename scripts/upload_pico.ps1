@@ -112,7 +112,16 @@ for ($attempt = 0; $serialPort -and -not $reset -and $attempt -lt 3; $attempt++)
 }
 
 if ($serialPort -and -not $reset) {
-    $picotool = Join-Path $env:USERPROFILE ".platformio\packages\tool-picotool-rp2040-earlephilhower\picotool.exe"
+    $packagesPath = Join-Path $env:USERPROFILE ".platformio\packages"
+    $picotool = Get-ChildItem -Path $packagesPath -Recurse -Filter "picotool.exe" -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -match "tool-picotool-rp2040-earlephilhower" } |
+        Select-Object -First 1 -ExpandProperty FullName
+
+    if (-not $picotool) {
+        $picotool = Get-ChildItem -Path $packagesPath -Recurse -Filter "picotool.exe" -ErrorAction SilentlyContinue |
+            Select-Object -First 1 -ExpandProperty FullName
+    }
+
     if (Test-Path $picotool) {
         & $picotool reboot -u -f --vid 0x2E8A --pid 0x0003 | Out-Null
         if ($LASTEXITCODE -eq 0) {
