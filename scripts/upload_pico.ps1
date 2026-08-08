@@ -115,10 +115,12 @@ if ($serialPort -and -not $reset) {
     $packagesPath = Join-Path $env:USERPROFILE ".platformio\packages"
     $picotool = Get-ChildItem -Path $packagesPath -Recurse -Filter "picotool.exe" -ErrorAction SilentlyContinue |
         Where-Object { $_.FullName -match "tool-picotool-rp2040-earlephilhower" } |
+        Sort-Object FullName -Descending |
         Select-Object -First 1 -ExpandProperty FullName
 
     if (-not $picotool) {
         $picotool = Get-ChildItem -Path $packagesPath -Recurse -Filter "picotool.exe" -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending |
             Select-Object -First 1 -ExpandProperty FullName
     }
 
